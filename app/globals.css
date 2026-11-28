@@ -1,0 +1,64 @@
+@import "tailwindcss";
+
+/* Huang Yai design tokens
+   indigo  = mor hom indigo cloth of Isan (ink, primary)
+   marigold = phuang malai garlands children give parents (the one accent)
+   mist    = calm sage background, not hospital white */
+@theme {
+  --color-mist: #eef2ec;
+  --color-mist-deep: #e1e8de;
+  --color-paper: #ffffff;
+  --color-indigo: #2b3a67;
+  --color-indigo-soft: #dde2f0;
+  --color-indigo-faint: #f1f3f9;
+  --color-marigold: #e59a2f;
+  --color-marigold-soft: #fce7c4;
+  --color-muted: #5b6478;
+  --color-line: #d5dbd2;
+  --color-chat: #dfe5ee;
+
+  --color-ok: #2f7d4f;
+  --color-ok-soft: #e1f1e6;
+  --color-warn: #a86a12;
+  --color-warn-soft: #fbefd6;
+  --color-bad: #b83227;
+  --color-bad-soft: #fbe3df;
+  --color-sos: #9b1c1c;
+
+  --font-sans: var(--font-plex), "IBM Plex Sans Thai", system-ui, sans-serif;
+  --font-looped: var(--font-looped-src), "IBM Plex Sans Thai Looped", system-ui, sans-serif;
+}
+
+html,
+body {
+  background: var(--color-mist);
+  color: var(--color-indigo);
+}
+
+body {
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-marigold);
+  outline-offset: 2px;
+}
+
+@keyframes pop-in {
+  from { opacity: 0; transform: translateY(6px) scale(0.98); }
+  to { opacity: 1; transform: none; }
+}
+.pop-in { animation: pop-in 220ms ease-out both; }
+
+@keyframes level-pulse {
+  0% { box-shadow: 0 0 0 0 color-mix(in srgb, currentColor 45%, transparent); }
+  100% { box-shadow: 0 0 0 18px transparent; }
+}
+.level-pulse { animation: level-pulse 1.4s ease-out 2; }
+
+@media (prefers-reduced-motion: reduce) {
+  .pop-in, .level-pulse { animation: none; }
+}
+
+.scroll-thin { scrollbar-width: thin; }
