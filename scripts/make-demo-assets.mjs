@@ -45,8 +45,10 @@ function bpMonitor({ sys, dia, pulse, table, tilt }) {
 </svg>`;
 }
 
-function report() {
-  const rows = [
+const MUM_SHEET = {
+  person: "ชื่อ: นางสมศรี ใจดี (ตัวอย่าง)     อายุ 62 ปี     เพศ หญิง",
+  date: "วันที่ตรวจ: 2 ต.ค. 2569",
+  rows: [
     ["ความดันโลหิต (Blood pressure)", "145/92", "mmHg", "&lt; 140/90"],
     ["น้ำตาลในเลือดขณะอดอาหาร (FBS)", "98", "mg/dL", "70-99"],
     ["น้ำตาลสะสม (HbA1c)", "5.6", "%", "&lt; 5.7"],
@@ -54,7 +56,29 @@ function report() {
     ["ครีเอตินีน (Creatinine)", "0.9", "mg/dL", "0.5-1.1"],
     ["น้ำหนัก / ส่วนสูง", "58 / 152", "kg / cm", ""],
     ["ดัชนีมวลกาย (BMI)", "25.1", "kg/m²", "18.5-22.9"],
-  ];
+  ],
+  diagnosis: "การวินิจฉัย: ความดันโลหิตสูงระยะที่ 1 (Stage 1 hypertension) ควรลดเค็ม และวัดความดันที่บ้าน",
+  meds: "ยา: แอมโลดิพีน 5 มก. หลังอาหารเช้า · ไฮโดรคลอโรไทอะไซด์ 25 มก. บ่ายสองโมง",
+};
+
+// Dad: fictional, keep in sync with DEMO_REPORT_DAD in lib/demo-cache.ts
+const DAD_SHEET = {
+  person: "ชื่อ: นายสมชาย ใจดี (ตัวอย่าง)     อายุ 66 ปี     เพศ ชาย",
+  date: "วันที่ตรวจ: 2 ต.ค. 2569",
+  rows: [
+    ["ความดันโลหิต (Blood pressure)", "136/84", "mmHg", "&lt; 140/90"],
+    ["น้ำตาลในเลือดขณะอดอาหาร (FBS)", "92", "mg/dL", "70-99"],
+    ["คอเลสเตอรอล LDL", "118", "mg/dL", "&lt; 130"],
+    ["ค่าการอักเสบ ESR", "16", "mm/hr", "0-20"],
+    ["เอกซเรย์ข้อเข่า (Knee X-ray)", "KL 2-3", "", "ข้อเข่าเสื่อม 2 ข้าง"],
+    ["น้ำหนัก / ส่วนสูง", "74 / 164", "kg / cm", ""],
+    ["ดัชนีมวลกาย (BMI)", "27.5", "kg/m²", "18.5-22.9"],
+  ],
+  diagnosis: "การวินิจฉัย: ข้อเข่าเสื่อม 2 ข้าง (Knee OA) ขวามากกว่าซ้าย ปวดเวลาลุกนั่ง ขึ้นบันได",
+  meds: "ยา: พาราเซตามอล 500 มก. เวลาปวด (ไม่เกิน 8 เม็ด/วัน) · เจลไดโคลฟีแนค ทาเข่าเช้า-เย็น",
+};
+
+function report({ person, date, rows, diagnosis, meds } = MUM_SHEET) {
   const rowSvg = rows
     .map(
       ([name, val, unit, ref], i) => `
@@ -71,17 +95,17 @@ function report() {
   <rect x="0" y="0" width="1200" height="150" fill="#2f6f8f"/>
   <text x="70" y="90" font-family="Thonburi, Tahoma" font-weight="bold" font-size="46" fill="#fff">สรุปผลการตรวจสุขภาพ (ใบจำหน่าย)</text>
   <text x="70" y="128" font-family="Helvetica" font-size="24" fill="#d8e9f2">Check-up discharge summary · DEMO DOCUMENT · NOT A REAL PATIENT</text>
-  <text x="70" y="230" font-family="Thonburi, Tahoma" font-size="30" fill="#222">ชื่อ: นางสมศรี ใจดี (ตัวอย่าง)     อายุ 62 ปี     เพศ หญิง</text>
+  <text x="70" y="230" font-family="Thonburi, Tahoma" font-size="30" fill="#222">${person}</text>
   <text x="70" y="280" font-family="Thonburi, Tahoma" font-size="30" fill="#222">หน่วยบริการ: โรงพยาบาลส่งเสริมสุขภาพตำบล (ตัวอย่าง) จ.ขอนแก่น</text>
-  <text x="70" y="330" font-family="Thonburi, Tahoma" font-size="30" fill="#222">วันที่ตรวจ: 2 ต.ค. 2569</text>
+  <text x="70" y="330" font-family="Thonburi, Tahoma" font-size="30" fill="#222">${date}</text>
   <rect x="70" y="400" width="1060" height="70" fill="#2f6f8f"/>
   <text x="95" y="445" font-family="Thonburi, Tahoma" font-weight="bold" font-size="28" fill="#fff">รายการตรวจ</text>
   <text x="760" y="445" font-family="Thonburi, Tahoma" font-weight="bold" font-size="28" fill="#fff" text-anchor="end">ผล</text>
   <text x="790" y="445" font-family="Thonburi, Tahoma" font-weight="bold" font-size="28" fill="#fff">หน่วย</text>
   <text x="1105" y="445" font-family="Thonburi, Tahoma" font-weight="bold" font-size="28" fill="#fff" text-anchor="end">ค่าอ้างอิง</text>
   ${rowSvg}
-  <text x="70" y="1100" font-family="Thonburi, Tahoma" font-size="28" fill="#222">การวินิจฉัย: ความดันโลหิตสูงระยะที่ 1 (Stage 1 hypertension) ควรลดเค็ม และวัดความดันที่บ้าน</text>
-  <text x="70" y="1150" font-family="Thonburi, Tahoma" font-size="28" fill="#222">ยา: แอมโลดิพีน 5 มก. หลังอาหารเช้า · ไฮโดรคลอโรไทอะไซด์ 25 มก. บ่ายสองโมง</text>
+  <text x="70" y="1100" font-family="Thonburi, Tahoma" font-size="28" fill="#222">${diagnosis}</text>
+  <text x="70" y="1150" font-family="Thonburi, Tahoma" font-size="28" fill="#222">${meds}</text>
   <text x="70" y="1520" font-family="Helvetica" font-size="22" fill="#999">Generated for a hackathon demo. Fictional person and values.</text>
 </svg>`;
 }
@@ -98,3 +122,5 @@ for (const m of monitors) {
 }
 await sharp(Buffer.from(report())).jpeg({ quality: 85 }).toFile(out + "discharge-sheet.jpg");
 console.log("wrote discharge-sheet.jpg");
+await sharp(Buffer.from(report(DAD_SHEET))).jpeg({ quality: 85 }).toFile(out + "discharge-sheet-dad.jpg");
+console.log("wrote discharge-sheet-dad.jpg");

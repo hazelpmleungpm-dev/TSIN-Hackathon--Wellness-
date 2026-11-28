@@ -11,6 +11,12 @@ import { CATEGORIES, CONDITIONS, conditionById, toggleCondition } from "@/lib/co
 import { Disclaimer, LevelBadge, SourceTag, toDataUrl, useT } from "./ui";
 
 
+// Demo discharge sheets in public/demo/ (cached AI answers in lib/demo-cache.ts).
+const DEMO_SHEETS = [
+  { id: "discharge-sheet", src: "/demo/discharge-sheet.jpg", th: "ใช้ใบผลตรวจตัวอย่างของแม่", en: "Use Mum's demo sheet", subTh: "รพ.สต. ขอนแก่น · 145/92", subEn: "Provincial check-up · 145/92" },
+  { id: "discharge-sheet-dad", src: "/demo/discharge-sheet-dad.jpg", th: "ใช้ใบผลตรวจตัวอย่างของพ่อ", en: "Use Dad's demo sheet", subTh: "รพ.สต. ขอนแก่น · ข้อเข่าเสื่อม", subEn: "Provincial check-up · knee osteoarthritis" },
+];
+
 const FIELDS: { key: keyof LabValues; th: string; en: string; unit: string }[] = [
   { key: "sys", th: "ความดันตัวบน", en: "BP top", unit: "mmHg" },
   { key: "dia", th: "ความดันตัวล่าง", en: "BP bottom", unit: "mmHg" },
@@ -38,7 +44,8 @@ export default function Onboarding({ onDone }: { onDone?: () => void }) {
   async function readReport(src: string, file?: File, demoId?: string) {
     setLoading(true);
     setError(null);
-    actions.feed("parent", `${s!.payer.nameTh}ถ่ายรูปใบผลตรวจของแม่`, `${s!.payer.name} snapped Mum's paper discharge sheet`);
+    const dad = demoId === "discharge-sheet-dad";
+    actions.feed("parent", `${s!.payer.nameTh}ถ่ายรูปใบผลตรวจของ${dad ? "พ่อ" : "แม่"}`, `${s!.payer.name} snapped ${dad ? "Dad" : "Mum"}'s paper discharge sheet`);
     try {
       const image = await toDataUrl(file ?? src);
       const res = await apiFetch("/api/read-report", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ image, demoId }) });
@@ -136,17 +143,19 @@ export default function Onboarding({ onDone }: { onDone?: () => void }) {
 
         {step === 2 && (
           <div className="space-y-4 pt-2">
-            <h2 className="text-xl font-semibold">{t("ถ่ายรูปใบผลตรวจของแม่", "Snap Mum's paper discharge sheet")}</h2>
+            <h2 className="text-xl font-semibold">{t("ถ่ายรูปใบผลตรวจของพ่อหรือแม่", "Snap Mum's or Dad's paper discharge sheet")}</h2>
             {!report && (
               <>
-                <button onClick={() => readReport("/demo/discharge-sheet.jpg", undefined, "discharge-sheet")} disabled={loading} className="flex w-full items-center gap-3 rounded-2xl border-2 border-dashed border-indigo/40 bg-paper p-3 text-left hover:border-marigold">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src="/demo/discharge-sheet.jpg" alt="" className="h-20 w-16 rounded object-cover object-top" />
-                  <span>
-                    <span className="block font-semibold">{t("ใช้ใบผลตรวจตัวอย่างของแม่", "Use Mum's demo sheet")}</span>
-                    <span className="text-sm text-muted">{t("รพ.สต. ขอนแก่น · 145/92", "Provincial check-up · 145/92")}</span>
-                  </span>
-                </button>
+                {DEMO_SHEETS.map((d) => (
+                  <button key={d.id} onClick={() => readReport(d.src, undefined, d.id)} disabled={loading} className="flex w-full items-center gap-3 rounded-2xl border-2 border-dashed border-indigo/40 bg-paper p-3 text-left hover:border-marigold">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={d.src} alt="" className="h-20 w-16 rounded object-cover object-top" />
+                    <span>
+                      <span className="block font-semibold">{t(d.th, d.en)}</span>
+                      <span className="text-sm text-muted">{t(d.subTh, d.subEn)}</span>
+                    </span>
+                  </button>
+                ))}
                 <button onClick={() => fileRef.current?.click()} disabled={loading} className="w-full rounded-full border-2 border-indigo py-3 font-medium">
                   {t("เลือกรูปจากเครื่อง", "Choose a photo")}
                 </button>
