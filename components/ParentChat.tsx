@@ -7,7 +7,7 @@ import { hasRedFlag, matchMood, matchSymptoms, matchTookMeds, SYMPTOM_LABELS } f
 import { PAIN_CHIPS, SCENARIOS } from "@/lib/scenarios";
 import { card, cardAction, openPillbox, pressPendant, reportPain, say, stretchCard, stretchesDone } from "@/lib/flows";
 import type { ChatMessage, CheckinResult, QuickReply, ReadBpResult } from "@/lib/types";
-import { fmtTime, toDataUrl, useT } from "./ui";
+import { fmtTime, LogoMark, toDataUrl, useT } from "./ui";
 
 const DEMO_PHOTOS = [
   { id: "bp-high", src: "/demo/bp-high.jpg", label: "165/100" },
@@ -298,11 +298,9 @@ export default function ParentChat() {
   // ---------- render ----------
 
   return (
-    <div className="relative flex h-full flex-col bg-chat font-looped text-[17px] leading-snug text-[#1d2440]">
+    <div className="relative flex h-full flex-col bg-chat font-looped text-[18px] leading-snug text-[#1f2d2b]">
       <header className="flex items-center gap-3 bg-indigo px-4 pb-3 pt-9 text-white">
-        <span className="grid size-10 place-items-center rounded-full bg-marigold text-xl" aria-hidden>
-          🌼
-        </span>
+        <LogoMark size={40} />
         <div className="min-w-0">
           <p className="font-semibold leading-tight">{t("ห่วงใย", "Huang Yai")}</p>
           <p className="text-sm text-white/75">{t(`ผู้ช่วยดูแลสุขภาพของ${p.titleTh}${p.nameTh}`, `Health helper for ${p.title === "Mum" ? "Mae" : "Por"} ${p.name}`)}</p>
@@ -461,9 +459,7 @@ function Bubble({
   const row = (child: React.ReactNode) => (
     <div className={`pop-in flex items-end gap-1.5 ${mine ? "flex-row-reverse" : ""}`}>
       {!mine && (
-        <span className="grid size-8 shrink-0 place-items-center self-start rounded-full bg-marigold text-base" aria-hidden>
-          🌼
-        </span>
+        <LogoMark size={32} className="shrink-0 self-start" />
       )}
       {child}
       {time}

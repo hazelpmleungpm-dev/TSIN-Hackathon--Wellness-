@@ -6,7 +6,7 @@ import ParentChat from "@/components/ParentChat";
 import CaregiverApp from "@/components/CaregiverApp";
 import Feed, { CareTeam, Revenue } from "@/components/Feed";
 import { Devices, ScenarioTabs, StepGuide } from "@/components/Stage";
-import { DemoControls, Disclaimer, PhoneFrame, useT } from "@/components/ui";
+import { DemoControls, Disclaimer, PhoneFrame, useT, Wordmark } from "@/components/ui";
 import { useAppState } from "@/lib/store";
 import { SCENARIOS } from "@/lib/scenarios";
 
@@ -16,12 +16,13 @@ export default function DemoPage() {
   const sc = s ? SCENARIOS[s.scenario] : null;
   return (
     <main className="mx-auto flex min-h-screen max-w-[1320px] flex-col gap-4 px-6 py-5">
-      <header className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
-          <h1 className="text-2xl font-semibold tracking-tight">
-            ห่วงใย <span className="font-normal text-muted">Huang Yai</span>
-          </h1>
-          <p className="text-muted">{t("ดูแลพ่อแม่ทุกวัน แม้อยู่ห่างกัน 500 กม.", "Your parents' health, watched over every day, even from 500 km away")}</p>
+      <header className="flex flex-wrap items-end justify-between gap-4">
+        <div className="space-y-3">
+          <Wordmark />
+          <div>
+            <h1 className="text-[40px] font-bold leading-[1.05] tracking-tight">{t("สุขภาพพ่อแม่ เห็นได้ในพริบตา", "Your parents' health, at a glance.")}</h1>
+            <p className="mt-1 text-[18px] text-muted">{t("แม้อยู่ห่างกัน 500 กม. ก้าวเล็กๆ ทุกวัน", "Even from 500 km away. Small steps, every day.")}</p>
+          </div>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <ScenarioTabs />

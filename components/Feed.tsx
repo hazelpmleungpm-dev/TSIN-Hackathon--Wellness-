@@ -8,12 +8,12 @@ import { teamAction } from "@/lib/flows";
 import { fmtTime, useT } from "./ui";
 
 const KIND = {
-  parent: { th: "คน", en: "Person", cls: "bg-marigold-soft text-[#7a4a06]" },
-  ai: { th: "AI", en: "AI", cls: "bg-indigo-soft text-indigo" },
+  parent: { th: "คน", en: "Person", cls: "bg-marigold-soft text-[#5c4a22]" },
+  ai: { th: "AI", en: "AI", cls: "bg-[#dfe8f3] text-[#24486f]" },
   rule: { th: "กฎ", en: "Rule", cls: "bg-ok-soft text-ok" },
   action: { th: "ทำ", en: "Action", cls: "bg-mist-deep text-indigo" },
   money: { th: "฿", en: "฿", cls: "bg-[#efe3fb] text-[#5b2a86]" },
-  team: { th: "ทีม", en: "Team", cls: "bg-[#dff0f3] text-[#1d5c68]" },
+  team: { th: "ทีม", en: "Team", cls: "bg-indigo-soft text-indigo" },
 } as const;
 
 export function CareTeam() {
@@ -23,7 +23,7 @@ export function CareTeam() {
   const sc = SCENARIOS[s.scenario];
   const list = sc.team.filter((a) => a.available(s));
   return (
-    <section className="rounded-3xl border border-line bg-paper/80 p-3">
+    <section className="rounded-2xl border border-line bg-paper/80 p-3">
       <h2 className="mb-2 text-sm font-semibold">{t("ทีมดูแลในพื้นที่", "Local care team")}</h2>
       {list.length === 0 ? (
         <p className="text-[12px] text-muted">{t("ยังไม่มีงาน รอครอบครัวหรือระบบเรียก", "No jobs yet. They act when the family or the system calls them.")}</p>
@@ -36,7 +36,7 @@ export function CareTeam() {
                 <button
                   onClick={() => teamAction(a.id)}
                   disabled={done}
-                  className="flex w-full items-start gap-2 rounded-xl bg-[#dff0f3] px-2.5 py-2 text-left text-[12px] leading-snug text-[#123f48] hover:ring-2 hover:ring-[#1d5c68]/30 disabled:bg-mist disabled:text-muted"
+                  className="flex w-full items-start gap-2 rounded-xl bg-indigo-soft px-2.5 py-2 text-left text-[12px] leading-snug text-indigo hover:ring-2 hover:ring-indigo/30 disabled:bg-mist disabled:text-muted"
                 >
                   <span className="text-base" aria-hidden>
                     {done ? "✓" : a.icon}
@@ -69,7 +69,7 @@ export function Revenue() {
     { k: "emergency", label: t("ฉุกเฉิน", "Emergency") },
   ].filter((x) => byKind(x.k) > 0);
   return (
-    <section className="rounded-3xl border border-line bg-paper/80 p-3">
+    <section className="rounded-2xl border border-line bg-paper/80 p-3">
       <h2 className="text-sm font-semibold">{t("รายได้จากครอบครัวนี้", "Revenue from this family")}</h2>
       <div className="mt-1 flex items-baseline gap-3">
         <p className="text-2xl font-semibold tabular-nums">฿{Math.round(net).toLocaleString()}</p>
@@ -100,7 +100,7 @@ export default function Feed() {
   }, [len]);
   if (!s) return null;
   return (
-    <section className="flex min-h-0 flex-1 flex-col rounded-3xl border border-line bg-paper/70 p-3">
+    <section className="flex min-h-0 flex-1 flex-col rounded-2xl border border-line bg-paper/70 p-3">
       <h2 className="text-sm font-semibold">{t("เบื้องหลัง", "Behind the scenes")}</h2>
       <p className="mb-2 text-[11px] text-muted">{t("AI อ่านและอธิบาย · กฎตายตัวตัดสินระดับการแจ้งเตือน", "AI reads and explains. Fixed rules decide the alert level.")}</p>
       <ol ref={ref} className="scroll-thin flex-1 space-y-1.5 overflow-y-auto text-[12px]" aria-live="polite">

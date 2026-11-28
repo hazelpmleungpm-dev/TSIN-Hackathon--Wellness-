@@ -10,8 +10,8 @@ export function useT() {
 }
 
 export const LEVEL_STYLE: Record<Level, { fg: string; bg: string; icon: string; th: string; en: string }> = {
-  green: { fg: "text-ok", bg: "bg-ok-soft", icon: "✓", th: "ปกติดี", en: "All good" },
-  yellow: { fg: "text-warn", bg: "bg-warn-soft", icon: "!", th: "เฝ้าระวัง", en: "Watch" },
+  green: { fg: "text-ok", bg: "bg-ok-soft", icon: "✓", th: "ปกติดี", en: "On track" },
+  yellow: { fg: "text-warn", bg: "bg-warn-soft", icon: "!", th: "เฝ้าระวัง", en: "Keep an eye" },
   red: { fg: "text-bad", bg: "bg-bad-soft", icon: "▲", th: "ต้องดูแลวันนี้", en: "Act today" },
   emergency: { fg: "text-white", bg: "bg-sos", icon: "✚", th: "ฉุกเฉิน", en: "Emergency" },
 };
@@ -101,8 +101,8 @@ export function PhoneFrame({ children, label }: { children: React.ReactNode; lab
   return (
     <div className="flex flex-col items-center gap-2">
       <p className="text-sm font-medium text-muted">{label}</p>
-      <div className="relative h-[760px] w-[372px] shrink-0 overflow-hidden rounded-[44px] border-[10px] border-indigo bg-paper shadow-[0_24px_60px_-20px_rgba(43,58,103,0.45)]">
-        <div className="absolute left-1/2 top-2 z-30 h-5 w-24 -translate-x-1/2 rounded-full bg-indigo" aria-hidden />
+      <div className="relative h-[760px] w-[372px] shrink-0 overflow-hidden rounded-[44px] border-[10px] border-[#1d2422] bg-paper shadow-[0_24px_60px_-24px_rgba(24,59,56,0.45)]">
+        <div className="absolute left-1/2 top-2 z-30 h-5 w-24 -translate-x-1/2 rounded-full bg-[#1d2422]" aria-hidden />
         <div className="h-full w-full">{children}</div>
       </div>
     </div>
@@ -126,4 +126,29 @@ export async function toDataUrl(src: File | string): Promise<string> {
     r.onerror = reject;
     r.readAsDataURL(blob);
   });
+}
+
+/** Huang Yai mark: a home with a heart inside ("care at home, from afar"). */
+export function LogoMark({ size = 40, className = "" }: { size?: number; className?: string }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 48 48" className={className} aria-hidden>
+      <rect width="48" height="48" rx="14" fill="#d7e6df" />
+      <path d="M10 23.5 24 12l14 11.5V36a2 2 0 0 1-2 2H12a2 2 0 0 1-2-2V23.5Z" fill="#183b38" />
+      <path d="M24 33.5s-6.5-3.9-6.5-8.2a3.6 3.6 0 0 1 6.5-2.1 3.6 3.6 0 0 1 6.5 2.1c0 4.3-6.5 8.2-6.5 8.2Z" fill="#d8c7a7" />
+    </svg>
+  );
+}
+
+export function Wordmark() {
+  return (
+    <div className="flex items-center gap-2.5">
+      <LogoMark size={42} />
+      <div className="leading-tight">
+        <p className="text-[22px] font-bold tracking-tight">
+          ห่วงใย <span className="font-semibold">Huang Yai</span>
+        </p>
+        <p className="text-[12px] text-muted">Care from afar · ดูแลจากที่ไกล</p>
+      </div>
+    </div>
+  );
 }

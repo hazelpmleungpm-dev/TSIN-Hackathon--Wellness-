@@ -1,32 +1,35 @@
 @import "tailwindcss";
 
-/* Huang Yai design tokens
-   indigo  = mor hom indigo cloth of Isan (ink, primary)
-   marigold = phuang malai garlands children give parents (the one accent)
-   mist    = calm sage background, not hospital white */
+/* Huang Yai design tokens (calm, editorial, non-clinical)
+   cream = page canvas · deep green = headings, primary actions, trust
+   sage = progress and supportive accents · mint = card fills, selected states
+   sand = small editorial highlights.
+   (Token names kept from v1 so components didn't need renaming:
+    indigo = deep green, marigold = sage, mist = cream.) */
 @theme {
-  --color-mist: #eef2ec;
-  --color-mist-deep: #e1e8de;
-  --color-paper: #ffffff;
-  --color-indigo: #2b3a67;
-  --color-indigo-soft: #dde2f0;
-  --color-indigo-faint: #f1f3f9;
-  --color-marigold: #e59a2f;
-  --color-marigold-soft: #fce7c4;
-  --color-muted: #5b6478;
-  --color-line: #d5dbd2;
-  --color-chat: #dfe5ee;
+  --color-mist: #f3f1e7;
+  --color-mist-deep: #e9e5d6;
+  --color-paper: #fffdf8;
+  --color-indigo: #183b38;
+  --color-indigo-soft: #d7e6df;
+  --color-indigo-faint: #ebf2ee;
+  --color-marigold: #6f9f91;
+  --color-marigold-soft: #efe6d3;
+  --color-sand: #d8c7a7;
+  --color-muted: #55665f;
+  --color-line: #dcd8c8;
+  --color-chat: #e4ede7;
 
-  --color-ok: #2f7d4f;
-  --color-ok-soft: #e1f1e6;
-  --color-warn: #a86a12;
-  --color-warn-soft: #fbefd6;
-  --color-bad: #b83227;
-  --color-bad-soft: #fbe3df;
-  --color-sos: #9b1c1c;
+  --color-ok: #2c7a58;
+  --color-ok-soft: #d7e6df;
+  --color-warn: #87601a;
+  --color-warn-soft: #f4e8cf;
+  --color-bad: #b1402f;
+  --color-bad-soft: #f7e1da;
+  --color-sos: #8f1f1f;
 
-  --font-sans: var(--font-plex), "IBM Plex Sans Thai", system-ui, sans-serif;
-  --font-looped: var(--font-looped-src), "IBM Plex Sans Thai Looped", system-ui, sans-serif;
+  --font-sans: var(--font-figtree), var(--font-plex), "IBM Plex Sans Thai", system-ui, sans-serif;
+  --font-looped: var(--font-figtree), var(--font-looped-src), "IBM Plex Sans Thai Looped", system-ui, sans-serif;
 }
 
 html,
@@ -52,8 +55,8 @@ body {
 .pop-in { animation: pop-in 220ms ease-out both; }
 
 @keyframes level-pulse {
-  0% { box-shadow: 0 0 0 0 color-mix(in srgb, currentColor 45%, transparent); }
-  100% { box-shadow: 0 0 0 18px transparent; }
+  0% { box-shadow: 0 0 0 0 color-mix(in srgb, currentColor 40%, transparent); }
+  100% { box-shadow: 0 0 0 16px transparent; }
 }
 .level-pulse { animation: level-pulse 1.4s ease-out 2; }
 

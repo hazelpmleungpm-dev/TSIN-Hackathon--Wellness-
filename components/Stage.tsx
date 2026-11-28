@@ -41,9 +41,9 @@ export function StepGuide() {
           return (
             <li
               key={st.title}
-              className={`rounded-2xl border px-3 py-2 ${done ? "border-ok/30 bg-ok-soft" : active ? "border-marigold bg-paper shadow-[0_0_0_3px_rgba(229,154,47,0.2)]" : "border-line bg-paper/60"}`}
+              className={`rounded-2xl border px-3 py-2 ${done ? "border-ok/30 bg-ok-soft" : active ? "border-marigold bg-paper shadow-[0_0_0_3px_rgba(111,159,145,0.25)]" : "border-line bg-paper/60"}`}
             >
-              <p className={`text-[11px] font-semibold ${done ? "text-ok" : active ? "text-[#9a5d0b]" : "text-muted"}`}>
+              <p className={`text-[11px] font-semibold ${done ? "text-ok" : active ? "text-[#3f6f62]" : "text-muted"}`}>
                 {done ? "✓ " : ""}
                 {t(`ขั้นที่ ${i + 1}`, `Step ${i + 1}`)}
               </p>
@@ -64,7 +64,7 @@ export function Devices() {
   if (!s) return null;
   const sc = SCENARIOS[s.scenario];
   return (
-    <section className="w-[372px] rounded-3xl border border-line bg-paper/80 p-3">
+    <section className="w-[372px] rounded-2xl border border-line bg-paper/80 p-3">
       <p className="mb-2 text-[12px] font-semibold text-muted">
         {t(`อุปกรณ์ที่บ้าน${sc.parent.titleTh} (กดเพื่อจำลอง)`, `${sc.parent.title}'s devices at home (tap to simulate)`)}
       </p>

@@ -83,7 +83,7 @@ export default function Onboarding({ onDone }: { onDone?: () => void }) {
         {step === 1 && (
           <div className="space-y-4 pt-2">
             <h2 className="text-xl font-semibold">{t("ดูแลใครอยู่คะ?", "Who are you caring for?")}</h2>
-            <div className="rounded-3xl bg-paper p-4">
+            <div className="rounded-2xl bg-paper p-4">
               <p className="text-lg font-semibold">{t(`แม่${p.nameTh}`, `Mum, Mae ${p.name}`)}</p>
               <p className="text-muted">
                 {p.age} · {t(p.provinceTh, p.province)} · {t("อยู่คนเดียว", "lives alone")}
@@ -115,7 +115,7 @@ export default function Onboarding({ onDone }: { onDone?: () => void }) {
               ))}
             </div>
             {conds.length > 0 && (
-              <div className="pop-in rounded-3xl bg-paper p-4">
+              <div className="pop-in rounded-2xl bg-paper p-4">
                 <p className="mb-2 text-sm font-semibold">{t("สิ่งที่เราจะแนะนำ", "What we'll suggest")}</p>
                 <ul className="space-y-2 text-[13px] leading-snug">
                   {conds.map((id) => {
@@ -167,14 +167,14 @@ export default function Onboarding({ onDone }: { onDone?: () => void }) {
             )}
             {report && (
               <div className="pop-in space-y-3">
-                <div className="rounded-3xl bg-paper p-4">
+                <div className="rounded-2xl bg-paper p-4">
                   <div className="mb-2 flex items-center justify-between">
                     <p className="text-sm font-semibold">{t("สรุปจาก AI", "AI summary")}</p>
                     <SourceTag source={report.source} />
                   </div>
                   <p className="text-[14px] leading-relaxed">{t(report.summaryTh, report.summaryEn)}</p>
                 </div>
-                <div className="rounded-3xl bg-paper p-4">
+                <div className="rounded-2xl bg-paper p-4">
                   <p className="mb-2 text-sm font-semibold">{t("ค่าที่ AI อ่านได้ (แก้ได้ถ้าผิด)", "Values the AI read (fix if wrong)")}</p>
                   <div className="grid grid-cols-2 gap-2">
                     {FIELDS.map((f) => (
@@ -193,7 +193,7 @@ export default function Onboarding({ onDone }: { onDone?: () => void }) {
                     ))}
                   </div>
                 </div>
-                <div className="rounded-3xl bg-paper p-4">
+                <div className="rounded-2xl bg-paper p-4">
                   <p className="mb-2 text-sm font-semibold">{t("ค่าพื้นฐาน (จากกฎตายตัว)", "Baseline (fixed rules)")}</p>
                   <LevelBadge level={baseline.level} size="lg" />
                   <ul className="mt-2 space-y-0.5 text-sm text-muted">
@@ -210,7 +210,7 @@ export default function Onboarding({ onDone }: { onDone?: () => void }) {
         {step === 3 && report && (
           <div className="space-y-3 pt-2">
             <h2 className="text-xl font-semibold">{t("แผนดูแล 90 วัน", "90-day stabilisation plan")}</h2>
-            <div className="rounded-3xl bg-paper p-4">
+            <div className="rounded-2xl bg-paper p-4">
               <p className="mb-2 flex items-center justify-between text-sm font-semibold">
                 {t("เป้าหมาย: ต่ำกว่า 130/80", "Target: under 130/80")} <SourceTag source={report.source} />
               </p>
@@ -220,7 +220,7 @@ export default function Onboarding({ onDone }: { onDone?: () => void }) {
                 ))}
               </ol>
             </div>
-            <div className="rounded-3xl bg-paper p-4 text-sm">
+            <div className="rounded-2xl bg-paper p-4 text-sm">
               <p className="mb-1 font-semibold">{t("แม่ต้องยินยอมเอง (PDPA)", "Mum gives her own consent (PDPA)")}</p>
               <p className="mb-3 text-muted">
                 {t(
