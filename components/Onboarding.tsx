@@ -7,14 +7,9 @@ import { evaluateBaseline } from "@/lib/rules";
 import { approvePlan } from "@/lib/flows";
 import { shopItem } from "@/lib/scenarios";
 import type { LabValues, ReadReportResult } from "@/lib/types";
+import { CATEGORIES, CONDITIONS, conditionById, toggleCondition } from "@/lib/conditions";
 import { Disclaimer, LevelBadge, SourceTag, toDataUrl, useT } from "./ui";
 
-const CONDITIONS = [
-  { id: "hypertension", th: "ความดัน", en: "High BP" },
-  { id: "diabetes", th: "เบาหวาน", en: "Diabetes" },
-  { id: "cholesterol", th: "ไขมันสูง", en: "Cholesterol" },
-  { id: "arthritis", th: "ข้อเข่า", en: "Arthritis" },
-];
 
 const FIELDS: { key: keyof LabValues; th: string; en: string; unit: string }[] = [
   { key: "sys", th: "ความดันตัวบน", en: "BP top", unit: "mmHg" },
@@ -94,19 +89,48 @@ export default function Onboarding({ onDone }: { onDone?: () => void }) {
                 {p.age} · {t(p.provinceTh, p.province)} · {t("อยู่คนเดียว", "lives alone")}
               </p>
             </div>
-            <fieldset>
-              <legend className="mb-2 text-sm text-muted">{t("โรคประจำตัว", "Conditions")}</legend>
-              <div className="flex flex-wrap gap-2">
-                {CONDITIONS.map((c) => {
-                  const on = conds.includes(c.id);
-                  return (
-                    <button key={c.id} onClick={() => setConds(on ? conds.filter((x) => x !== c.id) : [...conds, c.id])} aria-pressed={on} className={`rounded-full border-2 px-4 py-2 ${on ? "border-indigo bg-indigo text-white" : "border-line bg-paper"}`}>
-                      {t(c.th, c.en)}
-                    </button>
-                  );
-                })}
+            <div>
+              <p className="text-sm font-semibold">{t("โรคประจำตัว (เลือกได้หลายข้อ)", "Conditions (choose any)")}</p>
+              {CATEGORIES.map((cat) => (
+                <fieldset key={cat.id} className="mt-3">
+                  <legend className="mb-1.5 text-[12px] text-muted">{t(cat.labelTh, cat.label)}</legend>
+                  <div className="flex flex-wrap gap-1.5">
+                    {CONDITIONS.filter((c) => c.category === cat.id).map((c) => {
+                      const on = conds.includes(c.id);
+                      return (
+                        <button
+                          key={c.id}
+                          onClick={() => setConds(toggleCondition(conds, c.id))}
+                          aria-pressed={on}
+                          title={t(c.contextTh, c.context)}
+                          className={`rounded-full border-2 px-3 py-1.5 text-[14px] ${on ? "border-indigo bg-indigo text-white" : "border-line bg-paper hover:border-indigo/40"}`}
+                        >
+                          {on ? "✓ " : ""}
+                          {t(c.labelTh, c.label)}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </fieldset>
+              ))}
+            </div>
+            {conds.length > 0 && (
+              <div className="pop-in rounded-3xl bg-paper p-4">
+                <p className="mb-2 text-sm font-semibold">{t("สิ่งที่เราจะแนะนำ", "What we'll suggest")}</p>
+                <ul className="space-y-2 text-[13px] leading-snug">
+                  {conds.map((id) => {
+                    const c = conditionById(id);
+                    if (!c) return null;
+                    return (
+                      <li key={id}>
+                        <span className="font-semibold">{t(c.labelTh, c.label)}:</span> {t(c.bundleTh, c.bundle)}
+                        <span className="block text-[12px] text-muted">{t(c.contextTh, c.context)}</span>
+                      </li>
+                    );
+                  })}
+                </ul>
               </div>
-            </fieldset>
+            )}
           </div>
         )}
 

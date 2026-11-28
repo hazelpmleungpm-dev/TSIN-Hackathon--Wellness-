@@ -162,7 +162,7 @@ export const SCENARIOS: Record<ScenarioId, Scenario> = {
       age: 68,
       province: "Mae Rim, Chiang Mai",
       provinceTh: "แม่ริม เชียงใหม่",
-      conditions: ["knee osteoarthritis"],
+      conditions: ["arthritis", "fall-risk"],
       meds: [{ name: "Paracetamol 500 mg (as needed)", times: ["08:00", "18:00"] }],
     },
     payer: { name: "Krit", nameTh: "กฤษ", age: 41, relation: "son", city: "Rayong", cityTh: "ระยอง", job: "factory supervisor" },

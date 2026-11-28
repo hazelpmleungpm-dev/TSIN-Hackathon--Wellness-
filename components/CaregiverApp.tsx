@@ -7,6 +7,7 @@ import { pillHistory } from "@/lib/rules";
 import { RED_FLAGS } from "@/lib/symptoms";
 import { SCENARIOS, type ShopItem } from "@/lib/scenarios";
 import { askCheck, buy, callParent, sendLove } from "@/lib/flows";
+import { conditionById } from "@/lib/conditions";
 import type { AdvicePlan, AppState, PayerNotice, Status } from "@/lib/types";
 import BpChart, { PainChart } from "./BpChart";
 import Onboarding from "./Onboarding";
@@ -70,6 +71,18 @@ function Dashboard({ s }: { s: AppState }) {
               · {p.age} · {t(p.provinceTh, p.province)}
             </span>
           </p>
+          {p.conditions.length > 0 && (
+            <ul className="-mt-1 mb-3 flex flex-wrap gap-1">
+              {p.conditions.map((id) => {
+                const cond = conditionById(id);
+                return (
+                  <li key={id} className="rounded-full bg-indigo-faint px-2 py-0.5 text-[11px] text-indigo">
+                    {cond ? t(cond.labelTh, cond.label) : id}
+                  </li>
+                );
+              })}
+            </ul>
+          )}
           <LevelBadge level={status.level} size="lg" />
           <p className="mt-3 text-[16px] leading-snug">{plainSentence(status, s, t)}</p>
           {lastCheckin && (
