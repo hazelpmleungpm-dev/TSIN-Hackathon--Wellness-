@@ -10,16 +10,25 @@ export const DEMO_BP: Record<string, Omit<ReadBpResult, "source">> = {
 };
 
 export const DEMO_REPORT: Omit<ReadReportResult, "source"> = {
-  values: { sys: 148, dia: 92, fastingGlucose: 112, hba1c: 6.1, ldl: 152, bmi: 26.5, weightKg: 62 },
+  values: { sys: 145, dia: 92, fastingGlucose: 98, hba1c: 5.6, ldl: 138, bmi: 25.1, weightKg: 58 },
   summaryTh:
-    "คุณแม่มีความดันสูงกว่าเกณฑ์เล็กน้อย (148/92) น้ำตาลยังไม่ถึงเกณฑ์เบาหวานแต่ใกล้เคียง ไขมัน LDL สูง และน้ำหนักเกินเล็กน้อย ตอนนี้กินยาแอมโลดิพีนวันละ 1 เม็ดหลังอาหารเช้า ควรวัดความดันที่บ้านทุกเช้า ลดเค็ม และขยับร่างกายทุกวัน",
+    "แม่เป็นความดันโลหิตสูงระยะที่ 1 (145/92) น้ำตาลปกติ ไขมัน LDL สูงเล็กน้อย น้ำหนักเกินนิดหน่อย กินยาวันละ 2 เวลา (เช้าและบ่ายสองโมง) ความเสี่ยงหลักคืออาหารเค็มและลืมยาบ่าย",
   summaryEn:
-    "Mum's blood pressure is slightly above target (148/92). Blood sugar is close to, but below, the diabetes range. LDL cholesterol is high and she is a little overweight. She takes amlodipine once a day after breakfast. Check BP at home each morning, cut salt and stay active daily.",
+    "Mum has stage 1 high blood pressure (145/92). Blood sugar is normal; LDL cholesterol is a little high and she is slightly overweight. She takes pills twice a day (8 am and 2 pm). The main risks are salty food and missing the afternoon pill.",
+  plan: [
+    { th: "เป้าหมายความดันต่ำกว่า 130/80 ภายใน 90 วัน", en: "Target BP under 130/80 within 90 days" },
+    { th: "กล่องยาอัจฉริยะเตือนยา 8:00 และ 14:00", en: "Smart pillbox chimes at 8:00 and 14:00" },
+    { th: "ลดเค็ม: ส้มตำปลาร้า น้ำปลา ผงชูรส สัปดาห์ละไม่เกิน 2 ครั้ง", en: "Cut salt: som tam with pla ra, fish sauce, MSG at most twice a week" },
+    { th: "วัดความดันด้วยเครื่องบลูทูธสัปดาห์ละ 3 ครั้ง", en: "Bluetooth cuff reading 3 times a week" },
+    { th: "เดินเร็ววันละ 20 นาที", en: "Brisk walk 20 minutes a day" },
+    { th: "พยาบาลโทรเช็กทุก 2 สัปดาห์", en: "Nurse check-in call every 2 weeks" },
+  ],
 };
 
 export const DEMO_CHECKIN: Record<string, Omit<CheckinResult, "source">> = {
   "voice-dizzy": {
     transcript: "วันนี้เวียนหัวนิดหน่อยจ้ะ เมื่อคืนนอนไม่ค่อยหลับ ยังไม่ได้กินยาเช้าเลยจ้ะ",
+    transcriptEn: "A bit dizzy today. Didn't sleep well last night. Haven't taken my morning pill yet.",
     mood: "ok",
     symptoms: ["dizziness", "poor_sleep"],
     tookMeds: false,

@@ -5,7 +5,7 @@ import { actions, useAppState } from "@/lib/store";
 /** Pick Thai or English for the current language. */
 export function useT() {
   const s = useAppState();
-  const lang = s?.lang ?? "th";
+  const lang = s?.lang ?? "en";
   return { lang, t: (th: string, en: string) => (lang === "th" ? th : en) };
 }
 

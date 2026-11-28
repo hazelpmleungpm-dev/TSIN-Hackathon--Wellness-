@@ -12,6 +12,8 @@ const CODES: SymptomCode[] = [
 ];
 
 const SCHEMA = objectSchema({
+  transcriptEn: { type: "string", description: "plain English translation of the check-in" },
+  pain: { type: ["integer", "null"], description: "pain score 0-10 if they describe how much something hurts, else null" },
   mood: { type: ["string", "null"], enum: ["good", "ok", "bad", null] },
   symptoms: { type: "array", items: { type: "string", enum: CODES } },
   tookMeds: { type: ["boolean", "null"], description: "true if they said they took today's medicine, false if not, null if not mentioned" },
@@ -51,7 +53,7 @@ export async function POST(req: Request) {
   // 3. AI extraction
   if (live) {
     try {
-      const out = await chatJson<{ mood: Mood | null; symptoms: SymptomCode[]; tookMeds: boolean | null }>({
+      const out = await chatJson<{ transcriptEn: string; pain: number | null; mood: Mood | null; symptoms: SymptomCode[]; tookMeds: boolean | null }>({
         system:
           "You read a short daily check-in from an older Thai parent (may be Isan dialect) and fill in structured fields. Only include symptoms they actually mention. Do not give advice.",
         user: `Check-in: """${transcript}"""`,
@@ -62,6 +64,8 @@ export async function POST(req: Request) {
       const symptoms = [...new Set([...out.symptoms, ...safety.symptoms])];
       return Response.json({
         transcript,
+        transcriptEn: out.transcriptEn,
+        pain: out.pain,
         mood: out.mood ?? safety.mood,
         symptoms,
         tookMeds: out.tookMeds ?? safety.tookMeds,

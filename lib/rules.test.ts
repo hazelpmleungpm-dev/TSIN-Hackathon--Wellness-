@@ -183,3 +183,34 @@ describe("symptom keywords (safety net)", () => {
     expect(matchMood("เจ็บหน้าอก", ["chest_pain"])).toBe("bad");
   });
 });
+
+describe("drift, pain and fall-risk rules", () => {
+  it("3 rising readings ending at 130+ is a yellow drift alert", () => {
+    const s = evaluate([reading(2, 131, 82), reading(1, 134, 84), reading(0, 138, 86)], [], NOW);
+    expect(s.level).toBe("yellow");
+    expect(s.hits[0].ruleId).toBe("Y4_BP_DRIFT");
+    expect(s.hits[0].en).toContain("131 → 134 → 138");
+  });
+  it("rising but still under 130 is not drift", () => {
+    expect(evaluate([reading(2, 118, 76), reading(1, 122, 78), reading(0, 126, 80)], [], NOW).level).toBe("green");
+  });
+  it("a dip in the middle is not drift", () => {
+    expect(evaluate([reading(2, 134, 82), reading(1, 131, 84), reading(0, 136, 86)], [], NOW).level).toBe("green");
+  });
+  it("drift is not added when a red rule already fired", () => {
+    const s = evaluate([reading(2, 150, 90), reading(1, 165, 100), reading(0, 170, 104)], [], NOW);
+    expect(s.hits.map((h) => h.ruleId)).not.toContain("Y4_BP_DRIFT");
+  });
+  it("knee pain 7/10 is yellow, 6/10 is not", () => {
+    expect(evaluate([], [checkin(0, { pain: 7 })], NOW).hits[0].ruleId).toBe("Y5_PAIN_HIGH");
+    expect(evaluate([], [checkin(0, { pain: 6 })], NOW).level).toBe("green");
+  });
+  it("only the latest pain answer counts", () => {
+    expect(evaluate([], [checkin(1, { pain: 8 }), checkin(0, { pain: 3 })], NOW).level).toBe("green");
+  });
+  it("Timed Up and Go of 13.5 s or more is high fall risk", () => {
+    const a = (tug: number) => [{ id: "a", timestamp: daysAgo(0), tugSeconds: tug, pain: 5, flexionDeg: 100 }];
+    expect(evaluate([], [], NOW, a(19)).hits[0].ruleId).toBe("Y6_FALL_RISK");
+    expect(evaluate([], [], NOW, a(12)).level).toBe("green");
+  });
+});

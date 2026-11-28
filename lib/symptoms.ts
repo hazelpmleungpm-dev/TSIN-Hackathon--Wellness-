@@ -39,7 +39,7 @@ export const SYMPTOM_LABELS: Record<SymptomCode, { th: string; en: string }> = {
   one_sided_weakness: { th: "แขนขาอ่อนแรงข้างเดียว", en: "one-sided weakness" },
   fall: { th: "หกล้ม", en: "fall" },
   fainting: { th: "เป็นลม", en: "fainting" },
-  help_button: { th: "กดปุ่มขอความช่วยเหลือ", en: "pressed the help button" },
+  help_button: { th: "กดปุ่ม SOS", en: "SOS button pressed" },
 };
 
 export function matchSymptoms(text: string): SymptomCode[] {

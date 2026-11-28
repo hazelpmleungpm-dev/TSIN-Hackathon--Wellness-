@@ -16,6 +16,11 @@ const SCHEMA = objectSchema({
   }),
   summaryTh: { type: "string", description: "3-4 short sentences in plain, warm Thai for the adult child" },
   summaryEn: { type: "string", description: "the same summary in plain English" },
+  plan: {
+    type: "array",
+    description: "a 90-day stabilisation plan: 4-6 short, concrete steps (target BP, medicine reminders at the printed times, Thai/Isan food swaps, home BP checks, activity, nurse follow-up). Never change doses.",
+    items: objectSchema({ th: { type: "string" }, en: { type: "string" } }),
+  },
 });
 
 export async function POST(req: Request) {
@@ -42,6 +47,6 @@ export async function POST(req: Request) {
       logAi("read-report", { demoId, error: String(e) });
     }
   }
-  if (demoId === "checkup-report" || !image) return Response.json({ ...DEMO_REPORT, source: "demo-cache" } satisfies ReadReportResult);
+  if (demoId === "discharge-sheet" || !image) return Response.json({ ...DEMO_REPORT, source: "demo-cache" } satisfies ReadReportResult);
   return Response.json({ error: "unreadable" }, { status: 422 });
 }

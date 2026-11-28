@@ -1,6 +1,6 @@
 // Alert rules. FIXED CODE, NEVER THE LLM.
 // Demo thresholds, to be set by a clinician before any pilot.
-import type { CheckIn, LabValues, Level, Reading, RuleHit, Status } from "./types";
+import type { CheckIn, LabValues, Level, MobilityAssessment, Reading, RuleHit, Status } from "./types";
 import { RED_FLAGS, SYMPTOM_LABELS } from "./symptoms";
 
 export const THRESHOLDS = {
@@ -16,6 +16,10 @@ export const THRESHOLDS = {
   hba1cYellow: 6.5,
   bmiYellow: 25, // Asian BMI cut-off for obesity
   emergencyWindowHours: 24,
+  driftCount: 3, // rising readings in a row
+  driftMinSys: 130, // only flag drift at or above the care-plan target
+  painYellow: 7, // 0-10
+  tugHighRisk: 13.5, // Timed Up and Go seconds, common fall-risk cut-off
 } as const;
 
 const RANK: Record<Level, number> = { green: 0, yellow: 1, red: 2, emergency: 3 };
@@ -58,7 +62,7 @@ export function pillHistory(checkins: CheckIn[], now: Date, days = 7): (boolean 
   return out;
 }
 
-export function evaluate(readings: Reading[], checkins: CheckIn[], now: Date): Status {
+export function evaluate(readings: Reading[], checkins: CheckIn[], now: Date, assessments: MobilityAssessment[] = []): Status {
   const hits: RuleHit[] = [];
   const confirmed = readings
     .filter((r) => r.confirmed && new Date(r.timestamp).getTime() <= now.getTime())
@@ -141,6 +145,31 @@ export function evaluate(readings: Reading[], checkins: CheckIn[], now: Date): S
       th: "ลืมกินยา 2 วันติดกัน",
       en: "Pills missed 2 days in a row",
     });
+  }
+
+  // YELLOW: drift, BP rose ${driftCount} readings in a row (catches it before it becomes a crisis)
+  const lastN = confirmed.slice(-THRESHOLDS.driftCount);
+  if (
+    lastN.length === THRESHOLDS.driftCount &&
+    lastN.every((r, i) => i === 0 || r.sys > lastN[i - 1].sys) &&
+    lastN.at(-1)!.sys >= THRESHOLDS.driftMinSys &&
+    !hits.some((h) => h.level === "red")
+  ) {
+    const path = lastN.map((r) => r.sys).join(" → ");
+    hits.push({ ruleId: "Y4_BP_DRIFT", level: "yellow", th: `ความดันขึ้นต่อเนื่อง 3 ครั้ง (${path})`, en: `BP drifting up 3 readings in a row (${path})` });
+  }
+
+  // YELLOW: high knee pain in the latest pain answer
+  const painAnswers = checkins.filter((c) => c.pain != null && new Date(c.timestamp).getTime() <= now.getTime());
+  const lastPain = painAnswers.at(-1);
+  if (lastPain?.pain != null && lastPain.pain >= THRESHOLDS.painYellow) {
+    hits.push({ ruleId: "Y5_PAIN_HIGH", level: "yellow", th: `ปวดเข่ามาก ${lastPain.pain}/10`, en: `High knee pain, ${lastPain.pain}/10` });
+  }
+
+  // YELLOW: high fall risk from the latest Timed Up and Go
+  const lastTug = [...assessments].sort((a, b) => a.timestamp.localeCompare(b.timestamp)).at(-1);
+  if (lastTug && lastTug.tugSeconds >= THRESHOLDS.tugHighRisk) {
+    hits.push({ ruleId: "Y6_FALL_RISK", level: "yellow", th: `เสี่ยงหกล้มสูง (ลุกเดิน ${lastTug.tugSeconds} วินาที)`, en: `High fall risk (Timed Up and Go ${lastTug.tugSeconds} s)` });
   }
 
   hits.sort((a, b) => RANK[b.level] - RANK[a.level]);

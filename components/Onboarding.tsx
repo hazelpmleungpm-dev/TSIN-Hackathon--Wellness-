@@ -1,8 +1,11 @@
 "use client";
-// 3-step caregiver onboarding, under 2 minutes: add parent → photo of check-up → invite parent.
+// Scenario 1 onboarding, under 2 minutes: who → scan the paper discharge sheet →
+// AI summary + 90-day plan → Mum's own consent → approve (starts the care cycle).
 import { useRef, useState } from "react";
 import { actions, apiFetch, useAppState } from "@/lib/store";
 import { evaluateBaseline } from "@/lib/rules";
+import { approvePlan } from "@/lib/flows";
+import { shopItem } from "@/lib/scenarios";
 import type { LabValues, ReadReportResult } from "@/lib/types";
 import { Disclaimer, LevelBadge, SourceTag, toDataUrl, useT } from "./ui";
 
@@ -10,7 +13,7 @@ const CONDITIONS = [
   { id: "hypertension", th: "ความดัน", en: "High BP" },
   { id: "diabetes", th: "เบาหวาน", en: "Diabetes" },
   { id: "cholesterol", th: "ไขมันสูง", en: "Cholesterol" },
-  { id: "kidney", th: "โรคไต", en: "Kidney" },
+  { id: "arthritis", th: "ข้อเข่า", en: "Arthritis" },
 ];
 
 const FIELDS: { key: keyof LabValues; th: string; en: string; unit: string }[] = [
@@ -22,38 +25,35 @@ const FIELDS: { key: keyof LabValues; th: string; en: string; unit: string }[] =
   { key: "bmi", th: "ดัชนีมวลกาย", en: "BMI", unit: "" },
 ];
 
-export default function Onboarding({ onDone }: { onDone: () => void }) {
+export default function Onboarding({ onDone }: { onDone?: () => void }) {
   const s = useAppState();
   const { t } = useT();
   const [step, setStep] = useState(1);
-  const [name, setName] = useState(s?.parent.name ?? "สมศรี");
-  const [age, setAge] = useState(String(s?.parent.age ?? 68));
-  const [conds, setConds] = useState<string[]>(s?.parent.conditions ?? ["hypertension"]);
+  const [conds, setConds] = useState<string[]>(["hypertension"]);
   const [report, setReport] = useState<ReadReportResult | null>(null);
   const [values, setValues] = useState<LabValues>({});
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [consented, setConsented] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
+  if (!s) return null;
+  const p = s.parent;
+  const cycle = shopItem("bp", "care-cycle");
 
   async function readReport(src: string, file?: File, demoId?: string) {
     setLoading(true);
     setError(null);
-    actions.feed("parent", "คุณต้นอัปโหลดผลตรวจสุขภาพของแม่", "Ton uploaded mum's check-up report");
+    actions.feed("parent", `${s!.payer.nameTh}ถ่ายรูปใบผลตรวจของแม่`, `${s!.payer.name} snapped Mum's paper discharge sheet`);
     try {
       const image = await toDataUrl(file ?? src);
-      const res = await apiFetch("/api/read-report", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ image, demoId }),
-      });
+      const res = await apiFetch("/api/read-report", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ image, demoId }) });
       if (!res.ok) throw new Error();
       const out = (await res.json()) as ReadReportResult;
       setReport(out);
       setValues(out.values);
-      actions.feed("ai", "AI อ่านผลตรวจและเขียนสรุปภาษาไทย", `AI read the report and wrote a plain-Thai summary (${out.source})`);
+      actions.feed("ai", "AI อ่านใบผลตรวจ สรุปภาษาไทย และร่างแผน 90 วัน", `AI read the sheet (OCR), summarised it and drafted a 90-day plan (${out.source})`);
     } catch {
-      setError(t("อ่านรูปนี้ไม่ได้ ลองรูปที่ชัดขึ้น หรือใช้ผลตรวจตัวอย่าง", "Couldn't read this image. Try a clearer photo or the demo report."));
+      setError(t("อ่านรูปนี้ไม่ได้ ลองรูปที่ชัดขึ้น หรือใช้ใบตัวอย่าง", "Couldn't read this image. Try a clearer photo or the demo sheet."));
     } finally {
       setLoading(false);
     }
@@ -64,15 +64,13 @@ export default function Onboarding({ onDone }: { onDone: () => void }) {
   function finish() {
     if (!report) return;
     actions.setParent({
-      name,
-      age: Number(age) || 68,
       conditions: conds,
-      invited: true,
       baseline: { level: baseline.level, values, summaryTh: report.summaryTh, summaryEn: report.summaryEn, reasons: baseline.hits, source: report.source },
     });
     actions.feed("rule", `ค่าพื้นฐานจากกฎ: ${baseline.level.toUpperCase()}`, `Baseline from fixed rules: ${baseline.level.toUpperCase()}`);
     actions.feed("action", "แม่กดยอมรับการแชร์ข้อมูลสุขภาพ (PDPA) ใน LINE", "Mum accepted the health-data consent (PDPA) in LINE");
-    onDone();
+    approvePlan({ targetSys: 130, targetDia: 80, steps: report.plan, source: report.source });
+    onDone?.();
   }
 
   return (
@@ -90,26 +88,19 @@ export default function Onboarding({ onDone }: { onDone: () => void }) {
         {step === 1 && (
           <div className="space-y-4 pt-2">
             <h2 className="text-xl font-semibold">{t("ดูแลใครอยู่คะ?", "Who are you caring for?")}</h2>
-            <label className="block">
-              <span className="text-sm text-muted">{t("ชื่อเล่นที่เรียก", "What you call them")}</span>
-              <input value={name} onChange={(e) => setName(e.target.value)} className="mt-1 w-full rounded-2xl border border-line bg-paper px-4 py-3 text-lg" />
-            </label>
-            <label className="block">
-              <span className="text-sm text-muted">{t("อายุ", "Age")}</span>
-              <input value={age} onChange={(e) => setAge(e.target.value)} inputMode="numeric" className="mt-1 w-full rounded-2xl border border-line bg-paper px-4 py-3 text-lg" />
-            </label>
+            <div className="rounded-3xl bg-paper p-4">
+              <p className="text-lg font-semibold">{t(`แม่${p.nameTh}`, `Mum, Mae ${p.name}`)}</p>
+              <p className="text-muted">
+                {p.age} · {t(p.provinceTh, p.province)} · {t("อยู่คนเดียว", "lives alone")}
+              </p>
+            </div>
             <fieldset>
               <legend className="mb-2 text-sm text-muted">{t("โรคประจำตัว", "Conditions")}</legend>
               <div className="flex flex-wrap gap-2">
                 {CONDITIONS.map((c) => {
                   const on = conds.includes(c.id);
                   return (
-                    <button
-                      key={c.id}
-                      onClick={() => setConds(on ? conds.filter((x) => x !== c.id) : [...conds, c.id])}
-                      aria-pressed={on}
-                      className={`rounded-full border-2 px-4 py-2 ${on ? "border-indigo bg-indigo text-white" : "border-line bg-paper"}`}
-                    >
+                    <button key={c.id} onClick={() => setConds(on ? conds.filter((x) => x !== c.id) : [...conds, c.id])} aria-pressed={on} className={`rounded-full border-2 px-4 py-2 ${on ? "border-indigo bg-indigo text-white" : "border-line bg-paper"}`}>
                       {t(c.th, c.en)}
                     </button>
                   );
@@ -121,19 +112,15 @@ export default function Onboarding({ onDone }: { onDone: () => void }) {
 
         {step === 2 && (
           <div className="space-y-4 pt-2">
-            <h2 className="text-xl font-semibold">{t("ถ่ายรูปผลตรวจสุขภาพ", "Photograph the check-up report")}</h2>
+            <h2 className="text-xl font-semibold">{t("ถ่ายรูปใบผลตรวจของแม่", "Snap Mum's paper discharge sheet")}</h2>
             {!report && (
               <>
-                <button
-                  onClick={() => readReport("/demo/checkup-report.jpg", undefined, "checkup-report")}
-                  disabled={loading}
-                  className="flex w-full items-center gap-3 rounded-2xl border-2 border-dashed border-indigo/40 bg-paper p-3 text-left hover:border-marigold"
-                >
+                <button onClick={() => readReport("/demo/discharge-sheet.jpg", undefined, "discharge-sheet")} disabled={loading} className="flex w-full items-center gap-3 rounded-2xl border-2 border-dashed border-indigo/40 bg-paper p-3 text-left hover:border-marigold">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src="/demo/checkup-report.jpg" alt="" className="h-20 w-16 rounded object-cover object-top" />
+                  <img src="/demo/discharge-sheet.jpg" alt="" className="h-20 w-16 rounded object-cover object-top" />
                   <span>
-                    <span className="block font-semibold">{t("ใช้ผลตรวจตัวอย่างของแม่", "Use mum's demo report")}</span>
-                    <span className="text-sm text-muted">checkup-report.jpg</span>
+                    <span className="block font-semibold">{t("ใช้ใบผลตรวจตัวอย่างของแม่", "Use Mum's demo sheet")}</span>
+                    <span className="text-sm text-muted">{t("รพ.สต. ขอนแก่น · 145/92", "Provincial check-up · 145/92")}</span>
                   </span>
                 </button>
                 <button onClick={() => fileRef.current?.click()} disabled={loading} className="w-full rounded-full border-2 border-indigo py-3 font-medium">
@@ -150,7 +137,7 @@ export default function Onboarding({ onDone }: { onDone: () => void }) {
                     e.target.value = "";
                   }}
                 />
-                {loading && <p className="text-muted">{t("AI กำลังอ่านผลตรวจ…", "AI is reading the report…")}</p>}
+                {loading && <p className="text-muted">{t("AI กำลังอ่าน…", "AI is reading the sheet…")}</p>}
                 {error && <p className="text-bad">{error}</p>}
               </>
             )}
@@ -161,7 +148,7 @@ export default function Onboarding({ onDone }: { onDone: () => void }) {
                     <p className="text-sm font-semibold">{t("สรุปจาก AI", "AI summary")}</p>
                     <SourceTag source={report.source} />
                   </div>
-                  <p className="text-[15px] leading-relaxed">{t(report.summaryTh, report.summaryEn)}</p>
+                  <p className="text-[14px] leading-relaxed">{t(report.summaryTh, report.summaryEn)}</p>
                 </div>
                 <div className="rounded-3xl bg-paper p-4">
                   <p className="mb-2 text-sm font-semibold">{t("ค่าที่ AI อ่านได้ (แก้ได้ถ้าผิด)", "Values the AI read (fix if wrong)")}</p>
@@ -196,27 +183,29 @@ export default function Onboarding({ onDone }: { onDone: () => void }) {
           </div>
         )}
 
-        {step === 3 && (
-          <div className="space-y-4 pt-2">
-            <h2 className="text-xl font-semibold">{t(`ชวนแม่${name}เข้า LINE`, `Invite mum on LINE`)}</h2>
-            <div className="flex items-center gap-4 rounded-3xl bg-paper p-4">
-              <FakeQr />
-              <p className="text-sm text-muted">{t("ให้แม่สแกน หรือส่งลิงก์ทาง LINE แม่ไม่ต้องลงแอปใหม่", "Mum scans this or taps the LINE link. No new app to install.")}</p>
+        {step === 3 && report && (
+          <div className="space-y-3 pt-2">
+            <h2 className="text-xl font-semibold">{t("แผนดูแล 90 วัน", "90-day stabilisation plan")}</h2>
+            <div className="rounded-3xl bg-paper p-4">
+              <p className="mb-2 flex items-center justify-between text-sm font-semibold">
+                {t("เป้าหมาย: ต่ำกว่า 130/80", "Target: under 130/80")} <SourceTag source={report.source} />
+              </p>
+              <ol className="list-decimal space-y-1 pl-5 text-[14px]">
+                {report.plan.map((st, i) => (
+                  <li key={i}>{t(st.th, st.en)}</li>
+                ))}
+              </ol>
             </div>
             <div className="rounded-3xl bg-paper p-4 text-sm">
-              <p className="mb-2 font-semibold">{t("แม่ต้องยินยอมเอง (PDPA)", "Mum gives her own consent (PDPA)")}</p>
+              <p className="mb-1 font-semibold">{t("แม่ต้องยินยอมเอง (PDPA)", "Mum gives her own consent (PDPA)")}</p>
               <p className="mb-3 text-muted">
                 {t(
-                  "ข้อความที่แม่จะเห็น: \"ห่วงใยจะเก็บค่าความดันและข้อความของคุณแม่ และแชร์ให้คุณต้นกับ อสม. ในพื้นที่เท่านั้น ลบได้ทุกเมื่อ\"",
-                  "Mum sees: \"Huang Yai will keep your BP readings and messages and share them only with Ton and your local carer. You can delete them any time.\""
+                  "พยาบาลประไพส่งข้อความเสียงอธิบายให้แม่ใน LINE แม่กดยอมรับเอง ลบข้อมูลได้ทุกเมื่อ",
+                  "Nurse Prapai explains it to Mum in a LINE voice note; Mum taps accept herself and can delete her data any time."
                 )}
               </p>
-              <button
-                onClick={() => setConsented(true)}
-                disabled={consented}
-                className={`w-full rounded-full py-2.5 font-semibold ${consented ? "bg-ok-soft text-ok" : "border-2 border-indigo"}`}
-              >
-                {consented ? t("✓ แม่ยอมรับแล้ว", "✓ Mum accepted") : t("จำลอง: แม่กดยอมรับ", "Simulate: mum accepts")}
+              <button onClick={() => setConsented(true)} disabled={consented} className={`w-full rounded-full py-2.5 font-semibold ${consented ? "bg-ok-soft text-ok" : "border-2 border-indigo"}`}>
+                {consented ? t("✓ แม่ยอมรับแล้ว", "✓ Mum accepted") : t("จำลอง: แม่กดยอมรับ", "Simulate: Mum accepts")}
               </button>
             </div>
           </div>
@@ -231,42 +220,20 @@ export default function Onboarding({ onDone }: { onDone: () => void }) {
             </button>
           )}
           {step < 3 ? (
-            <button
-              onClick={() => setStep(step + 1)}
-              disabled={step === 2 && !report}
-              className="flex-1 rounded-full bg-indigo py-3 font-semibold text-white disabled:opacity-40"
-            >
+            <button onClick={() => setStep(step + 1)} disabled={step === 2 && !report} className="flex-1 rounded-full bg-indigo py-3 font-semibold text-white disabled:opacity-40">
               {t("ต่อไป", "Next")}
             </button>
           ) : (
-            <button onClick={finish} disabled={!consented} className="flex-1 rounded-full bg-indigo py-3 font-semibold text-white disabled:opacity-40">
-              {t("ไปหน้าหลัก", "Go to dashboard")}
+            <button onClick={finish} disabled={!consented} className="flex-1 rounded-full bg-indigo py-2 font-semibold leading-tight text-white disabled:opacity-40">
+              {t("เริ่มแผน 90 วัน", "Start 90-day plan")}
+              <span className="block text-[12px] font-normal text-white/80">
+                ฿{cycle.price} · {t(cycle.priceNoteTh, cycle.priceNote)} · PromptPay
+              </span>
             </button>
           )}
         </div>
         <Disclaimer />
       </footer>
     </div>
-  );
-}
-
-function FakeQr() {
-  // decorative placeholder, not a real code
-  const cells = Array.from({ length: 121 }, (_, i) => ((i * 7919) % 13 < 6 ? 1 : 0));
-  return (
-    <svg viewBox="0 0 11 11" className="size-24 shrink-0 rounded-lg bg-white p-1" aria-label="QR (demo)">
-      {cells.map((c, i) => (c ? <rect key={i} x={i % 11} y={Math.floor(i / 11)} width="1" height="1" fill="#2b3a67" /> : null))}
-      {[
-        [0, 0],
-        [8, 0],
-        [0, 8],
-      ].map(([x, y]) => (
-        <g key={`${x}${y}`}>
-          <rect x={x} y={y} width="3" height="3" fill="#2b3a67" />
-          <rect x={x + 0.6} y={y + 0.6} width="1.8" height="1.8" fill="#fff" />
-          <rect x={x + 1} y={y + 1} width="1" height="1" fill="#2b3a67" />
-        </g>
-      ))}
-    </svg>
   );
 }

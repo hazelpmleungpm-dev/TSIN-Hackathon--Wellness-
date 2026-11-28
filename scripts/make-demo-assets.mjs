@@ -47,13 +47,13 @@ function bpMonitor({ sys, dia, pulse, table, tilt }) {
 
 function report() {
   const rows = [
-    ["ความดันโลหิต (Blood pressure)", "148/92", "mmHg", "&lt; 140/90"],
-    ["น้ำตาลในเลือดขณะอดอาหาร (FBS)", "112", "mg/dL", "70-99"],
-    ["น้ำตาลสะสม (HbA1c)", "6.1", "%", "&lt; 5.7"],
-    ["คอเลสเตอรอล LDL", "152", "mg/dL", "&lt; 130"],
+    ["ความดันโลหิต (Blood pressure)", "145/92", "mmHg", "&lt; 140/90"],
+    ["น้ำตาลในเลือดขณะอดอาหาร (FBS)", "98", "mg/dL", "70-99"],
+    ["น้ำตาลสะสม (HbA1c)", "5.6", "%", "&lt; 5.7"],
+    ["คอเลสเตอรอล LDL", "138", "mg/dL", "&lt; 130"],
     ["ครีเอตินีน (Creatinine)", "0.9", "mg/dL", "0.5-1.1"],
-    ["น้ำหนัก / ส่วนสูง", "62 / 153", "kg / cm", ""],
-    ["ดัชนีมวลกาย (BMI)", "26.5", "kg/m²", "18.5-22.9"],
+    ["น้ำหนัก / ส่วนสูง", "58 / 152", "kg / cm", ""],
+    ["ดัชนีมวลกาย (BMI)", "25.1", "kg/m²", "18.5-22.9"],
   ];
   const rowSvg = rows
     .map(
@@ -69,10 +69,10 @@ function report() {
 <svg xmlns="http://www.w3.org/2000/svg" width="1200" height="1600" viewBox="0 0 1200 1600">
   <rect width="1200" height="1600" fill="#fdfdfb"/>
   <rect x="0" y="0" width="1200" height="150" fill="#2f6f8f"/>
-  <text x="70" y="90" font-family="Thonburi, Tahoma" font-weight="bold" font-size="46" fill="#fff">ผลการตรวจสุขภาพประจำปี</text>
-  <text x="70" y="128" font-family="Helvetica" font-size="24" fill="#d8e9f2">Annual health check-up report · DEMO DOCUMENT · NOT A REAL PATIENT</text>
-  <text x="70" y="230" font-family="Thonburi, Tahoma" font-size="30" fill="#222">ชื่อ: นางสมศรี ใจดี (ตัวอย่าง)     อายุ 68 ปี     เพศ หญิง</text>
-  <text x="70" y="280" font-family="Thonburi, Tahoma" font-size="30" fill="#222">หน่วยบริการ: โรงพยาบาลตัวอย่าง จ.ขอนแก่น</text>
+  <text x="70" y="90" font-family="Thonburi, Tahoma" font-weight="bold" font-size="46" fill="#fff">สรุปผลการตรวจสุขภาพ (ใบจำหน่าย)</text>
+  <text x="70" y="128" font-family="Helvetica" font-size="24" fill="#d8e9f2">Check-up discharge summary · DEMO DOCUMENT · NOT A REAL PATIENT</text>
+  <text x="70" y="230" font-family="Thonburi, Tahoma" font-size="30" fill="#222">ชื่อ: นางสมศรี ใจดี (ตัวอย่าง)     อายุ 62 ปี     เพศ หญิง</text>
+  <text x="70" y="280" font-family="Thonburi, Tahoma" font-size="30" fill="#222">หน่วยบริการ: โรงพยาบาลส่งเสริมสุขภาพตำบล (ตัวอย่าง) จ.ขอนแก่น</text>
   <text x="70" y="330" font-family="Thonburi, Tahoma" font-size="30" fill="#222">วันที่ตรวจ: 2 ต.ค. 2569</text>
   <rect x="70" y="400" width="1060" height="70" fill="#2f6f8f"/>
   <text x="95" y="445" font-family="Thonburi, Tahoma" font-weight="bold" font-size="28" fill="#fff">รายการตรวจ</text>
@@ -80,8 +80,8 @@ function report() {
   <text x="790" y="445" font-family="Thonburi, Tahoma" font-weight="bold" font-size="28" fill="#fff">หน่วย</text>
   <text x="1105" y="445" font-family="Thonburi, Tahoma" font-weight="bold" font-size="28" fill="#fff" text-anchor="end">ค่าอ้างอิง</text>
   ${rowSvg}
-  <text x="70" y="1100" font-family="Thonburi, Tahoma" font-size="28" fill="#222">ความเห็นแพทย์: ความดันโลหิตสูง ควรลดเค็ม ออกกำลังกาย และติดตามความดันที่บ้าน</text>
-  <text x="70" y="1150" font-family="Thonburi, Tahoma" font-size="28" fill="#222">ยาปัจจุบัน: แอมโลดิพีน 5 มก. วันละ 1 ครั้ง หลังอาหารเช้า</text>
+  <text x="70" y="1100" font-family="Thonburi, Tahoma" font-size="28" fill="#222">การวินิจฉัย: ความดันโลหิตสูงระยะที่ 1 (Stage 1 hypertension) ควรลดเค็ม และวัดความดันที่บ้าน</text>
+  <text x="70" y="1150" font-family="Thonburi, Tahoma" font-size="28" fill="#222">ยา: แอมโลดิพีน 5 มก. หลังอาหารเช้า · ไฮโดรคลอโรไทอะไซด์ 25 มก. บ่ายสองโมง</text>
   <text x="70" y="1520" font-family="Helvetica" font-size="22" fill="#999">Generated for a hackathon demo. Fictional person and values.</text>
 </svg>`;
 }
@@ -96,5 +96,5 @@ for (const m of monitors) {
   await sharp(Buffer.from(bpMonitor(m))).jpeg({ quality: 82 }).toFile(out + m.file);
   console.log("wrote", m.file);
 }
-await sharp(Buffer.from(report())).jpeg({ quality: 85 }).toFile(out + "checkup-report.jpg");
-console.log("wrote checkup-report.jpg");
+await sharp(Buffer.from(report())).jpeg({ quality: 85 }).toFile(out + "discharge-sheet.jpg");
+console.log("wrote discharge-sheet.jpg");
