@@ -25,6 +25,23 @@ export const DEMO_REPORT: Omit<ReadReportResult, "source"> = {
   ],
 };
 
+// Dad's demo sheet (public/demo/discharge-sheet-dad.jpg): fictional, keep in sync with scripts/make-demo-assets.mjs
+export const DEMO_REPORT_DAD: Omit<ReadReportResult, "source"> = {
+  values: { sys: 136, dia: 84, fastingGlucose: 92, ldl: 118, bmi: 27.5, weightKg: 74 },
+  summaryTh:
+    "พ่อเป็นข้อเข่าเสื่อมทั้ง 2 ข้าง ข้างขวามากกว่า ปวดเวลาลุกนั่งและขึ้นบันได ความดัน น้ำตาล และไขมันอยู่ในเกณฑ์ปกติ ค่าการอักเสบไม่สูง น้ำหนักเกินเล็กน้อยซึ่งเพิ่มแรงกดที่เข่า ใช้ยาพาราเซตามอลเวลาปวด และเจลทาเข่าเช้า-เย็น",
+  summaryEn:
+    "Dad has osteoarthritis in both knees, worse on the right, with pain when standing up, sitting down and climbing stairs. His blood pressure, blood sugar and cholesterol are normal and inflammation markers are not raised. He is a little overweight, which adds load on his knees. He takes paracetamol when in pain and uses a knee gel morning and evening.",
+  plan: [
+    { th: "เป้าหมาย: ปวดเข่าลดลงครึ่งหนึ่ง และเดินได้วันละ 30 นาที ภายใน 90 วัน", en: "Target: halve knee pain and walk 30 minutes a day within 90 days" },
+    { th: "บริหารต้นขา (เหยียดเข่าค้างไว้ 10 วินาที) วันละ 2 รอบ รอบละ 10 ครั้ง", en: "Thigh exercises (hold a straight-leg lift 10 seconds), 10 reps twice a day" },
+    { th: "เลี่ยงนั่งยองๆ คุกเข่า และนั่งพับเพียบ ใช้เก้าอี้และส้วมชักโครกแทน", en: "Avoid squatting, kneeling and sitting on the floor; use a chair and a sit-down toilet" },
+    { th: "ลดน้ำหนัก 3-4 กก. ใน 90 วัน เพื่อลดแรงกดที่เข่า", en: "Lose 3-4 kg over 90 days to take load off the knees" },
+    { th: "ประคบอุ่นเข่า 15 นาทีก่อนเดิน และใช้ไม้เท้าข้างซ้ายเวลาปวดมาก", en: "Warm compress 15 minutes before walking; use a cane in the left hand on bad days" },
+    { th: "นักกายภาพบำบัดโทรเช็กทุก 2 สัปดาห์ (ไม่ปรับยาเอง)", en: "Physiotherapist check-in call every 2 weeks (never change medicine yourself)" },
+  ],
+};
+
 export const DEMO_CHECKIN: Record<string, Omit<CheckinResult, "source">> = {
   "voice-dizzy": {
     transcript: "วันนี้เวียนหัวนิดหน่อยจ้ะ เมื่อคืนนอนไม่ค่อยหลับ ยังไม่ได้กินยาเช้าเลยจ้ะ",

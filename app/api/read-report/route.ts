@@ -1,6 +1,6 @@
 // Check-up report image -> lab values + plain-Thai summary
 import { chatJson, liveAiEnabled, logAi, MODELS, objectSchema } from "@/lib/openai";
-import { DEMO_REPORT } from "@/lib/demo-cache";
+import { DEMO_REPORT, DEMO_REPORT_DAD } from "@/lib/demo-cache";
 import type { ReadReportResult } from "@/lib/types";
 
 const num = (description: string) => ({ type: ["number", "null"], description });
@@ -47,6 +47,7 @@ export async function POST(req: Request) {
       logAi("read-report", { demoId, error: String(e) });
     }
   }
+  if (demoId === "discharge-sheet-dad") return Response.json({ ...DEMO_REPORT_DAD, source: "demo-cache" } satisfies ReadReportResult);
   if (demoId === "discharge-sheet" || !image) return Response.json({ ...DEMO_REPORT, source: "demo-cache" } satisfies ReadReportResult);
   return Response.json({ error: "unreadable" }, { status: 422 });
 }
